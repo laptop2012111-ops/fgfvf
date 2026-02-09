@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التيار الذكي - حاسبة فاتورة الكهرباء</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        /* شاشة الترحيب */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .logo-container {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .logo {
+            font-size: 60px;
+        }
+        
+        .welcome-title {
+            font-size: 2.5em;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.1em;
+            color: #a0a0a0;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            width: 100%;
+            max-width: 300px;
+            padding: 18px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.5);
+        }
+        
+        /* شاشة الحاسبة */
+        .calculator-screen {
+            display: none;
+            padding-top: 20px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 50px;
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            color: #a0a0a0;
+        }
+        
+        .nav-tab.active {
+            background: #00d4ff;
+            color: #1a1a2e;
+            font-weight: 700;
+        }
+        
+        .calculator-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        
+        .calculator-title {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            color: #00d4ff;
+        }
+        
+        .calculator-subtitle {
+            color: #a0a0a0;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            background: rgba(0,0,0,0.3);
+            color: white;
+            font-size: 1.3em;
+            text-align: center;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .input-field::placeholder {
+            color: #666;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #00d4ff 0%, #7b2cbf 100%);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+        }
+        
+        /* شاشة النتائج */
+        .results-screen {
+            display: none;
+            padding-top: 20px;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(123, 44, 191, 0.1) 100%);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .result-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .result-title {
+            font-size: 1.5em;
+            color: #00d4ff;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .result-subtitle {
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+        
+        .cost-display {
+            font-size: 3em;
+            font-weight: 900;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #00d4ff, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .formula-box {
+            background: rgba(0,0,0,0.4);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 1.1em;
+            direction: ltr;
+            text-align: center;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            height: 300px;
+        }
+        
+        .tips-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .tips-title {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tip-item {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-right: 3px solid #00d4ff;
+        }
+        
+        .tip-icon {
+            font-size: 24px;
+        }
+        
+        .tip-text {
+            flex: 1;
+            font-size: 0.95em;
+        }
+        
+        .new-calc-btn {
+            width: 100%;
+            padding: 18px;
+            background: transparent;
+            border: 2px solid #00d4ff;
+            color: #00d4ff;
+            border-radius: 15px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s;
+        }
+        
+        .new-calc-btn:hover {
+            background: #00d4ff;
+            color: #1a1a2e;
+        }
+        
+        /* شاشة التعلم */
+        .learn-screen {
+            display: none;
+            padding-top: 20px;
+        }
+        
+        .info-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .info-title {
+            color: #00d4ff;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .info-text {
+            color: #ccc;
+            line-height: 1.8;
+            font-size: 0.95em;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            z-index: 100;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- زر الرجوع -->
+        <button class="back-btn hidden" id="backBtn" onclick="goBack()">↩ رجوع</button>
+
+        <!-- شاشة الترحيب -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <div class="logo-container">
+                <span class="logo">⚡</span>
+            </div>
+            <h1 class="welcome-title">التيار الذكي</h1>
+            <p class="welcome-subtitle">
+                نظام متكامل لحساب استهلاك الكهرباء<br>
+                وتوفير الطاقة بذكاء
+            </p>
+            <button class="btn btn-primary" onclick="showCalculator()">
+                🚀 ابدأ رحلتك
+            </button>
+            <button class="btn btn-secondary" onclick="showLearn()">
+                📚 ابدأ بالتعلم
+            </button>
+        </div>
+
+        <!-- شاشة الحاسبة -->
+        <div class="calculator-screen" id="calculatorScreen">
+            <div class="nav-tabs">
+                <div class="nav-tab" onclick="showLearn()">تعلم</div>
+                <div class="nav-tab active" onclick="showCalculator()">الحاسبة</div>
+                <div class="nav-tab" onclick="showQuiz()">اختبر نفسك</div>
+            </div>
+
+            <div class="calculator-card fade-in">
+                <h2 class="calculator-title">حاسبة الفاتورة</h2>
+                <p class="calculator-subtitle">أدخل استهلاك الكهرباء (kWh)</p>
+                
+                <div class="input-group">
+                    <input type="number" class="input-field" id="kwhInput" placeholder="مثال: 250" min="0" step="1">
+                </div>
+                
+                <button class="calculate-btn" onclick="calculateBill()">
+                    💡 احسب الفاتورة
+                </button>
+            </div>
+        </div>
+
+        <!-- شاشة النتائج -->
+        <div class="results-screen" id="resultsScreen">
+            <div class="result-card fade-in">
+                <div class="result-icon" id="resultIcon">🌟</div>
+                <h3 class="result-title" id="resultTitle">ممتاز! استهلاك منخفض</h3>
+                <p class="result-subtitle" id="resultSubtitle">أنت في المسار الصحيح لتوفير الطاقة والمال</p>
+                
+                <div class="cost-display" id="totalCost">12.88 AED</div>
+                <p>المبلغ الإجمالي</p>
+                
+                <div class="formula-box" id="formulaBox">
+                    (6 kWh × 0.23) + 11.50 = 12.88 AED
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="costChart"></canvas>
+            </div>
+
+            <div class="tips-section">
+                <h3 class="tips-title">💡 نصائح توفير الطاقة</h3>
+                
+                <div class="tip-item">
+                    <span class="tip-icon">💡</span>
+                    <span class="tip-text">واصل استخدام الليد LED لتوفير أكثر</span>
+                </div>
+                
+                <div class="tip-item">
+                    <span class="tip-icon">🌡️</span>
+                    <span class="tip-text">حافظ على درجة الحرارة 24° للتوفير الأمثل</span>
+                </div>
+                
+                <div class="tip-item">
+                    <span class="tip-icon">🔌</span>
+                    <span class="tip-text">افصل الأجهزة غير المستخدمة</span>
+                </div>
+            </div>
+
+            <div style="background: linear-gradient(135deg, #00d4ff, #7b2cbf); padding: 20px; border-radius: 20px; text-align: center; margin-top: 20px;">
+                <p style="font-size: 1.2em; font-weight: 700;">🎉 أحسنت! استهلاكك مثالي وتوفر المال والبيئة!</p>
+            </div>
+
+            <button class="new-calc-btn" onclick="resetCalculator()">
+                🔄 حساب جديد
+            </button>
+        </div>
+
+        <!-- شاشة التعلم -->
+        <div class="learn-screen" id="learnScreen">
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="showLearn()">تعلم</div>
+                <div class="nav-tab" onclick="showCalculator()">الحاسبة</div>
+                <div class="nav-tab" onclick="showQuiz()">اختبر نفسك</div>
+            </div>
+
+            <div class="info-card fade-in">
+                <h3 class="info-title">📊 ما هي كيلوواط الساعة (kWh)؟</h3>
+                <p class="info-text">
+                    الكيلوواط الساعة هي وحدة قياس استهلاك الطاقة الكهربائية. 
+                    تعني استهلاك طاقة بقدرة 1000 واط لمدة ساعة واحدة.
+                    مثال: مصباح 100 واط يعمل 10 ساعات = 1 kWh
+                </p>
+            </div>
+
+            <div class="info-card fade-in">
+                <h3 class="info-title">💰 كيف تحسب فاتورتك؟</h3>
+                <p class="info-text">
+                    الفاتورة = (الاستهلاك بالكيلوواط × سعر الكيلوواط) + الرسوم الثابتة<br><br>
+                    في الإمارات:<br>
+                    - سعر الكيلوواط: ~0.23 درهم<br>
+                    - رسوم ثابتة: ~11.50 درهم شهرياً
+                </p>
+            </div>
+
+            <div class="info-card fade-in">
+                <h3 class="info-title">🌱 نصائح للتوفير</h3>
+                <p class="info-text">
+                    1. استخدم لمبات LED (توفير 80%)<br>
+                    2. اضبط المكيف على 24°م<br>
+                    3. افصل الأجهزة من القابس<br>
+                    4. استخدم الأجهزة في ساعات غير الذروة
+                </p>
+            </div>
+        </div>
+
+        <!-- شاشة الاختبار -->
+        <div class="learn-screen" id="quizScreen" style="display: none;">
+            <div class="nav-tabs">
+                <div class="nav-tab" onclick="showLearn()">تعلم</div>
+                <div class="nav-tab" onclick="showCalculator()">الحاسبة</div>
+                <div class="nav-tab active" onclick="showQuiz()">اختبر نفسك</div>
+            </div>
+
+            <div class="info-card fade-in">
+                <h3 class="info-title">❓ سؤال 1</h3>
+                <p class="info-text" style="margin-bottom: 15px;">
+                    أي من الأجهزة التالية يستهلك أكثر طاقة؟
+                </p>
+                <button class="btn btn-secondary" style="width: 100%; margin-bottom: 10px; text-align: right;" onclick="alert('إجابة خاطئة! حاول مرة أخرى')">
+                    أ. مصباح LED
+                </button>
+                <button class="btn btn-secondary" style="width: 100%; margin-bottom: 10px; text-align: right;" onclick="alert('صحيح! المكيف يستهلك أكثر طاقة')">
+                    ب. المكيف
+                </button>
+                <button class="btn btn-secondary" style="width: 100%; text-align: right;" onclick="alert('إجابة خاطئة! حاول مرة أخرى')">
+                    ج. التلفزيون
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let costChart = null;
+        
+        // الأسعار (يمكن تعديلها حسب الدولة)
+        const PRICES = {
+            kwhRate: 0.23,    // سعر الكيلوواط في الإمارات
+            fixedFee: 11.50   // الرسوم الثابتة
+        };
+
+        function hideAllScreens() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('calculatorScreen').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'none';
+            document.getElementById('learnScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('backBtn').classList.remove('hidden');
+        }
+
+        function showCalculator() {
+            hideAllScreens();
+            document.getElementById('calculatorScreen').style.display = 'block';
+            document.getElementById('calculatorScreen').classList.add('fade-in');
+        }
+
+        function showLearn() {
+            hideAllScreens();
+            document.getElementById('learnScreen').style.display = 'block';
+            document.getElementById('learnScreen').classList.add('fade-in');
+        }
+
+        function showQuiz() {
+            hideAllScreens();
+            document.getElementById('quizScreen').style.display = 'block';
+            document.getElementById('quizScreen').classList.add('fade-in');
+        }
+
+        function goBack() {
+            document.getElementById('welcomeScreen').style.display = 'flex';
+            document.getElementById('calculatorScreen').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'none';
+            document.getElementById('learnScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('backBtn').classList.add('hidden');
+        }
+
+        function calculateBill() {
+            const kwh = parseFloat(document.getElementById('kwhInput').value);
+            
+            if (!kwh || kwh < 0) {
+                alert('الرجاء إدخال قيمة صحيحة للاستهلاك');
+                return;
+            }
+
+            // حساب التكلفة
+            const energyCost = kwh * PRICES.kwhRate;
+            const totalCost = energyCost + PRICES.fixedFee;
+            
+            // تحديد التقييم
+            let rating, icon, title, subtitle;
+            if (kwh < 200) {
+                rating = 'excellent';
+                icon = '🌟';
+                title = 'ممتاز! استهلاك منخفض';
+                subtitle = 'أنت في المسار الصحيح لتوفير الطاقة والمال';
+            } else if (kwh < 500) {
+                rating = 'good';
+                icon = '👍';
+                title = 'جيد! استهلاك متوسط';
+                subtitle = 'يمكنك تحسين الاستهلاك باتباع النصائح';
+            } else {
+                rating = 'high';
+                icon = '⚠️';
+                title = 'انتباه! استهلاك مرتفع';
+                subtitle = 'ننصحك باتباع نصائح التوفير فوراً';
+            }
+
+            // تحديث الواجهة
+            document.getElementById('resultIcon').textContent = icon;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultSubtitle').textContent = subtitle;
+            document.getElementById('totalCost').textContent = totalCost.toFixed(2) + ' AED';
+            document.getElementById('formulaBox').textContent = 
+                `(${kwh} kWh × ${PRICES.kwhRate}) + ${PRICES.fixedFee} = ${totalCost.toFixed(2)} AED`;
+
+            // تغيير لون البطاقة حسب التقييم
+            const resultCard = document.querySelector('.result-card');
+            if (rating === 'excellent') {
+                resultCard.style.borderColor = '#00d4ff';
+                resultCard.style.background = 'linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(123, 44, 191, 0.1) 100%)';
+            } else if (rating === 'good') {
+                resultCard.style.borderColor = '#ffc107';
+                resultCard.style.background = 'linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%)';
+            } else {
+                resultCard.style.borderColor = '#ff4757';
+                resultCard.style.background = 'linear-gradient(135deg, rgba(255, 71, 87, 0.1) 0%, rgba(255, 99, 71, 0.1) 100%)';
+            }
+
+            hideAllScreens();
+            document.getElementById('resultsScreen').style.display = 'block';
+            document.getElementById('resultsScreen').classList.add('fade-in');
+
+            // رسم الرسم البياني
+            drawChart(energyCost, PRICES.fixedFee);
+        }
+
+        function drawChart(energyCost, fixedFee) {
+            const ctx = document.getElementById('costChart').getContext('2d');
+            
+            if (costChart) {
+                costChart.destroy();
+            }
+
+            costChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['تكلفة الكهرباء', 'الرسوم الثابتة'],
+                    datasets: [{
+                        data: [energyCost, fixedFee],
+                        backgroundColor: [
+                            '#667eea',
+                            '#f093fb'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Cairo', size: 14 },
+                                color: '#333',
+                                padding: 20
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'معادلة الحساب',
+                            font: { family: 'Cairo', size: 16, weight: 'bold' },
+                            color: '#333',
+                            padding: { bottom: 20 }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        function resetCalculator() {
+            document.getElementById('kwhInput').value = '';
+            showCalculator();
+        }
+
+        // منع إدخال أرقام سالبة
+        document.getElementById('kwhInput').addEventListener('input', function(e) {
+            if (e.target.value < 0) e.target.value = 0;
+        });
+    </script>
+</body>
+</html>
